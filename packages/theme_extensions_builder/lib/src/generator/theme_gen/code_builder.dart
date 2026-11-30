@@ -104,8 +104,6 @@ Expression _mergeFieldExpression(
   Expression current,
   Expression other,
 ) {
-  final staticMerge = field.baseTypeName.ref.property('merge');
-
   Expression castIfNeeded(Expression expression, {required bool needsCast}) =>
       needsCast
       ? expression.asA(field.typeName.typeRef(isNullable: field.isNullable))
@@ -131,14 +129,6 @@ Expression _mergeFieldExpression(
   return switch (field.merge) {
     // No merge method, just take the other property
     NoMerge() => other,
-
-    // Class.merge(_this.field!, other.field!), guarded
-    StaticMerge() when field.isNullable => whenBothPresent(
-      staticMerge([current.nullChecked, other.nullChecked]),
-    ),
-
-    // Class.merge(_this.field, other.field)
-    StaticMerge() => staticMerge([current, other]),
 
     // _this.field?.merge(other.field) ?? other.field
     InstanceMerge(isNullableParameter: true, :final needsCast)

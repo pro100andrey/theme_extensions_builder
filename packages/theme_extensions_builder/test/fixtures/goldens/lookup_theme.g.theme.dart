@@ -23,6 +23,7 @@ mixin _$LookupTheme {
       flags: t < 0.5 ? a.flags : b.flags,
       clamped: t < 0.5 ? a.clamped : b.clamped,
       unrelated: t < 0.5 ? a.unrelated : b.unrelated,
+      combined: t < 0.5 ? a.combined : b.combined,
       mode: t < 0.5 ? a.mode : b.mode,
       pair: t < 0.5 ? a.pair : b.pair,
       strict: t < 0.5 ? a.strict : b.strict,
@@ -47,6 +48,7 @@ mixin _$LookupTheme {
     Flags? flags,
     Clamped? clamped,
     Unrelated? unrelated,
+    Combined? combined,
     Mode? mode,
     Pair? pair,
     Strict? strict,
@@ -67,6 +69,7 @@ mixin _$LookupTheme {
       flags: flags ?? _this.flags,
       clamped: clamped ?? _this.clamped,
       unrelated: unrelated ?? _this.unrelated,
+      combined: combined ?? _this.combined,
       mode: mode ?? _this.mode,
       pair: pair ?? _this.pair,
       strict: strict ?? _this.strict,
@@ -102,6 +105,7 @@ mixin _$LookupTheme {
       flags: other.flags,
       clamped: other.clamped,
       unrelated: other.unrelated,
+      combined: other.combined,
       mode: other.mode,
       pair: other.pair,
       strict: other.strict,
@@ -138,6 +142,7 @@ mixin _$LookupTheme {
         _other.flags == _this.flags &&
         _other.clamped == _this.clamped &&
         _other.unrelated == _this.unrelated &&
+        _other.combined == _this.combined &&
         _other.mode == _this.mode &&
         _other.pair == _this.pair &&
         _other.strict == _this.strict &&
@@ -162,6 +167,7 @@ mixin _$LookupTheme {
       _this.flags,
       _this.clamped,
       _this.unrelated,
+      _this.combined,
       _this.mode,
       _this.pair,
       _this.strict,

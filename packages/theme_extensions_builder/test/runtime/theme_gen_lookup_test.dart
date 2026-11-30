@@ -10,6 +10,7 @@ void main() {
     flags: Flags(1),
     clamped: Clamped(1),
     unrelated: Unrelated(1),
+    combined: Combined(1),
     mode: Mode(1),
     pair: Pair(1),
     strict: Strict(1),
@@ -29,6 +30,7 @@ void main() {
     flags: Flags(2),
     clamped: Clamped(2),
     unrelated: Unrelated(2),
+    combined: Combined(2),
     mode: Mode(2),
     pair: Pair(2),
     strict: Strict(2),
@@ -50,6 +52,13 @@ void main() {
     test('a type with an unrelated merge method takes the other value', () {
       expect(a.merge(b).flags, same(b.flags));
     });
+
+    test(
+      'a static two-argument merge is ignored in favor of the other value',
+      () {
+        expect(a.merge(b).combined, same(b.combined));
+      },
+    );
 
     test('an instance merge method is called for both nullabilities', () {
       final merged = a.merge(b);
@@ -103,6 +112,7 @@ void main() {
         flags: Flags(1),
         clamped: Clamped(1),
         unrelated: Unrelated(1),
+        combined: Combined(1),
         mode: Mode(1),
         pair: Pair(1),
         strict: Strict(1),

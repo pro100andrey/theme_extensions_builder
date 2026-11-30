@@ -142,10 +142,7 @@ mixin _$ComplexTheme {
       requiredBool: other.requiredBool,
       requiredDuration: other.requiredDuration,
       requiredColor: other.requiredColor,
-      requiredBorderSide: BorderSide.merge(
-        _this.requiredBorderSide,
-        other.requiredBorderSide,
-      ),
+      requiredBorderSide: other.requiredBorderSide,
       requiredTheme: _this.requiredTheme.merge(other.requiredTheme),
       requiredThemeExtension: other.requiredThemeExtension,
       optionalInt: other.optionalInt,
@@ -154,14 +151,7 @@ mixin _$ComplexTheme {
       optionalBool: other.optionalBool,
       optionalDuration: other.optionalDuration,
       optionalColor: other.optionalColor,
-      optionalBorderSide: _this.optionalBorderSide == null
-          ? other.optionalBorderSide
-          : other.optionalBorderSide == null
-          ? _this.optionalBorderSide
-          : BorderSide.merge(
-              _this.optionalBorderSide!,
-              other.optionalBorderSide!,
-            ),
+      optionalBorderSide: other.optionalBorderSide,
       optionalTheme:
           _this.optionalTheme?.merge(other.optionalTheme) ??
           other.optionalTheme,

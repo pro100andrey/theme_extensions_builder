@@ -246,25 +246,52 @@ void main() {
   });
 
   group('merge', () {
-    test('a static merge on a nullable field is guarded', () {
-      final code = _generate([
-        _field(
-          'value',
-          typeName: 'Mergeable',
-          isNullable: true,
-          merge: const StaticMerge(),
-        ),
-      ]);
+    test(
+      'an instance merge taking a non-nullable argument on a nullable field is '
+      'guarded',
+      () {
+        final code = _generate([
+          _field(
+            'value',
+            typeName: 'Mergeable',
+            isNullable: true,
+            merge: const InstanceMerge(isNullableParameter: false),
+          ),
+        ]);
 
-      expect(
-        code,
-        contains(
-          'value: _this.value == null ? other.value : '
-          'other.value == null ? _this.value : '
-          'Mergeable.merge(_this.value!, other.value!)',
-        ),
-      );
-    });
+        expect(
+          code,
+          contains(
+            'value: _this.value == null ? other.value : '
+            'other.value == null ? _this.value : '
+            '_this.value!.merge(other.value!)',
+          ),
+        );
+      },
+    );
+
+    test(
+      'an instance merge returning a supertype on a nullable field casts '
+      'before null fallback',
+      () {
+        final code = _generate([
+          _field(
+            'value',
+            typeName: 'Mergeable',
+            isNullable: true,
+            merge: const InstanceMerge(needsCast: true),
+          ),
+        ]);
+
+        expect(
+          code,
+          contains(
+            'value: (_this.value?.merge(other.value) as Mergeable?) ?? '
+            'other.value',
+          ),
+        );
+      },
+    );
 
     test('an instance merge returning a supertype is cast back', () {
       final code = _generate([

@@ -1,3 +1,7 @@
+## 7.5.2
+
+- **Fixed**: Generated `merge` no longer calls static two-argument `merge` methods such as `BorderSide.merge`, `Border.merge`, and `BorderDirectional.merge`, which combine two borders (asserting matching colors and summing widths) instead of overriding a field ([#42](https://github.com/pro100andrey/theme_extensions_builder/issues/42)). Only instance `merge` methods are now used.
+
 ## 7.5.1
 
 - **Changed**: Allow `build` 5.x (`>=3.0.0 <6.0.0`), which unblocks `build_runner` 2.17+.

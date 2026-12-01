@@ -8,14 +8,20 @@ import 'method_lookup.dart';
 
 /// Decides how a field of [type] is merged.
 ///
-/// Returns [NoMerge] when the type is not an interface, has no merge method,
-/// or declares one whose signature we cannot call.
+/// Only instance `merge` methods are considered: in Flutter, theme overrides
+/// (`TextStyle.merge`, `ButtonStyle.merge`, `@ThemeGen`'s own `merge`) are
+/// instance methods, whereas static two-argument merges (`BorderSide.merge`,
+/// `Border.merge`, `BorderDirectional.merge`) combine two values rather than
+/// override a field and are ignored without warning.
+///
+/// Returns [NoMerge] when the type is not an interface, has no instance merge
+/// method, or declares one whose signature we cannot call.
 MergeInfo mergeInfo(DartType type, FieldElement fieldElement) {
   if (type is! InterfaceType) {
     return const NoMerge();
   }
 
-  final method = lookupMethod(type, 'merge');
+  final method = type.lookUpMethod('merge', type.element.library);
 
   if (method == null) {
     return _promisedMerge(type);
@@ -31,23 +37,11 @@ MergeInfo mergeInfo(DartType type, FieldElement fieldElement) {
 
   final strict = hasStrictSignature(method);
 
-  if (params case [final p1, final p2]
-      // Check for static merge method
-      // - should have two parameters
-      // - both parameters should accept the class type
-      // - the result should be usable as the class type
-      when method.isStatic &&
-          checkSubtype(p1, type, strict: strict) &&
-          checkSubtype(p2, type, strict: strict) &&
-          isUsableAs(method.returnType, type, type)) {
-    return const StaticMerge();
-  }
-
   if (params case [final p1]
       // Check for instance merge method:
       // - should have only one parameter
       // - parameter type should accept the class type
-      when !method.isStatic && checkSubtype(p1, type, strict: strict)) {
+      when checkSubtype(p1, type, strict: strict)) {
     // As for lerp: a method declared on a supertype returns that supertype,
     // which the generated code casts back to the field type.
     final needsCast = !isUsableAs(method.returnType, type, type);
@@ -64,7 +58,7 @@ MergeInfo mergeInfo(DartType type, FieldElement fieldElement) {
     );
   }
 
-  // The type declares a `merge` we don't know how to call.
+  // The type declares an instance `merge` we don't know how to call.
   warnUnsupported('merge', type, fieldElement);
 
   return const NoMerge();

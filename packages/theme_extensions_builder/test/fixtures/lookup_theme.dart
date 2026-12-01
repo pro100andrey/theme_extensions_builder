@@ -46,13 +46,25 @@ class Clamped {
   }) => clamp ? a : b;
 }
 
-/// A plain class with a static `merge` that has nothing to do with the class.
+/// A plain class whose instance `merge` takes an unrelated type.
 class Unrelated {
   const Unrelated(this.value);
 
   final int value;
 
-  static double merge(double a, double b) => a + b;
+  Unrelated merge(double other) => Unrelated(value + other.toInt());
+}
+
+/// A plain class with a static two-argument `merge` like `BorderSide.merge`,
+/// which combines two values rather than overriding one theme with another.
+class Combined {
+  const Combined(this.value);
+
+  final int value;
+
+  // Matches the static `BorderSide.merge(a, b)` shape under test.
+  // ignore: prefer_constructors_over_static_methods
+  static Combined merge(Combined a, Combined b) => Combined(a.value + b.value);
 }
 
 /// A plain class with a four parameter `lerp` whose last parameter is not a
@@ -245,6 +257,7 @@ final class LookupTheme extends Middle with _$LookupTheme {
     required this.flags,
     required this.clamped,
     required this.unrelated,
+    required this.combined,
     required this.mode,
     required this.pair,
     required this.strict,
@@ -267,6 +280,7 @@ final class LookupTheme extends Middle with _$LookupTheme {
   final Flags flags;
   final Clamped clamped;
   final Unrelated unrelated;
+  final Combined combined;
   final Mode mode;
   final Pair pair;
   final Strict strict;

@@ -162,14 +162,6 @@ void main() {
       expect(merge1.hashCode, equals(merge2.hashCode));
     });
 
-    test('StaticMerge equality works', () {
-      final merge1 = StaticMerge();
-      final merge2 = StaticMerge();
-
-      expect(merge1, equals(merge2));
-      expect(merge1.hashCode, equals(merge2.hashCode));
-    });
-
     test('InstanceMerge equality works', () {
       final merge1 = InstanceMerge();
       final merge2 = InstanceMerge();
@@ -184,21 +176,16 @@ void main() {
 
     test('different merge methods are not equal', () {
       const noMerge = NoMerge();
-      const staticMerge = StaticMerge();
       const instanceMerge = InstanceMerge();
 
-      expect(noMerge, isNot(equals(staticMerge)));
-      expect(staticMerge, isNot(equals(instanceMerge)));
       expect(noMerge, isNot(equals(instanceMerge)));
     });
 
     test('toString returns correct format', () {
       const noMerge = NoMerge();
-      const staticMerge = StaticMerge();
       const instanceMerge = InstanceMerge();
 
       expect(noMerge.toString(), 'NoMerge()');
-      expect(staticMerge.toString(), 'StaticMerge()');
       expect(
         instanceMerge.toString(),
         'InstanceMerge(isNullableParameter: true, needsCast: false)',
@@ -253,7 +240,7 @@ void main() {
       expect(build(), isNot(equals(build(isNullable: true))));
       expect(build(), isNot(equals(build(isDouble: true))));
       expect(build(), isNot(equals(build(isDuration: true))));
-      expect(build(), isNot(equals(build(merge: const StaticMerge()))));
+      expect(build(), isNot(equals(build(merge: const InstanceMerge()))));
       expect(
         build(),
         isNot(

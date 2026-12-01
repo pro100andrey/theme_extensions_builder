@@ -18,7 +18,7 @@ void main() {
         requiredBool: true,
         requiredDuration: Duration(seconds: 5),
         requiredColor: Color(0xFF0000FF),
-        requiredBorderSide: BorderSide(width: 2),
+        requiredBorderSide: BorderSide(color: Color(0xFF0000FF), width: 2),
         requiredTheme: EmptyTheme(),
         requiredThemeExtension: EmptyThemeExtension(),
         optionalInt: 20,
@@ -27,7 +27,7 @@ void main() {
         optionalBool: false,
         optionalDuration: Duration(seconds: 10),
         optionalColor: Color(0xFFFF0000),
-        optionalBorderSide: BorderSide(width: 3),
+        optionalBorderSide: BorderSide(color: Color(0xFFFF0000), width: 3),
         optionalTheme: EmptyTheme(),
         optionalThemeExtension: EmptyThemeExtension(),
         optionalLerpableWithOptionalResult: LerpableWithOptionalResult(1),
@@ -41,7 +41,7 @@ void main() {
         requiredBool: false,
         requiredDuration: Duration(seconds: 15),
         requiredColor: Color(0xFF00FF00),
-        requiredBorderSide: BorderSide(width: 4),
+        requiredBorderSide: BorderSide(color: Color(0xFF00FF00), width: 4),
         requiredTheme: EmptyTheme(),
         requiredThemeExtension: EmptyThemeExtension(),
         optionalInt: 40,
@@ -50,7 +50,7 @@ void main() {
         optionalBool: true,
         optionalDuration: Duration(seconds: 20),
         optionalColor: Color(0xFF00FFFF),
-        optionalBorderSide: BorderSide(width: 5),
+        optionalBorderSide: BorderSide(color: Color(0xFF00FFFF), width: 5),
         optionalTheme: EmptyTheme(),
         optionalThemeExtension: EmptyThemeExtension(),
         optionalLerpableWithOptionalResult: LerpableWithOptionalResult(5),
@@ -165,12 +165,72 @@ void main() {
         expect(merged.requiredInt, equals(themeB.requiredInt));
         expect(merged.requiredDouble, equals(themeB.requiredDouble));
         expect(merged.requiredString, equals(themeB.requiredString));
+        expect(merged.requiredBorderSide, equals(themeB.requiredBorderSide));
       });
 
       test('merges optional fields', () {
         final merged = themeA.merge(themeB);
         expect(merged.optionalInt, equals(themeB.optionalInt));
         expect(merged.optionalString, equals(themeB.optionalString));
+        expect(merged.optionalBorderSide, equals(themeB.optionalBorderSide));
+      });
+
+      test('overwrites BorderSide instead of calling BorderSide.merge', () {
+        final sameColorBase = themeA.copyWith(
+          requiredBorderSide: const BorderSide(color: Color(0xFF0000FF)),
+          optionalBorderSide: const BorderSide(color: Color(0xFF0000FF)),
+        );
+        final sameColorOther = themeB.copyWith(
+          requiredBorderSide: const BorderSide(
+            color: Color(0xFF0000FF),
+            width: 2,
+          ),
+          optionalBorderSide: const BorderSide(
+            color: Color(0xFF0000FF),
+            width: 2,
+          ),
+        );
+
+        final merged = sameColorBase.merge(sameColorOther);
+        expect(
+          merged.requiredBorderSide,
+          equals(sameColorOther.requiredBorderSide),
+        );
+        expect(
+          merged.optionalBorderSide,
+          equals(sameColorOther.optionalBorderSide),
+        );
+
+        const withoutOptionalBorder = ComplexTheme(
+          requiredInt: 10,
+          requiredDouble: 1.5,
+          requiredString: 'hello',
+          requiredBool: true,
+          requiredDuration: Duration(seconds: 5),
+          requiredColor: Color(0xFF0000FF),
+          requiredBorderSide: BorderSide(color: Color(0xFF0000FF), width: 2),
+          requiredTheme: EmptyTheme(),
+          requiredThemeExtension: EmptyThemeExtension(),
+          optionalInt: null,
+          optionalDouble: null,
+          optionalString: null,
+          optionalBool: null,
+          optionalDuration: null,
+          optionalColor: null,
+          optionalBorderSide: null,
+          optionalTheme: null,
+          optionalThemeExtension: null,
+          optionalLerpableWithOptionalResult: null,
+        );
+
+        expect(
+          themeA.merge(withoutOptionalBorder).optionalBorderSide,
+          equals(themeA.optionalBorderSide),
+        );
+        expect(
+          withoutOptionalBorder.merge(themeB).optionalBorderSide,
+          equals(themeB.optionalBorderSide),
+        );
       });
 
       test('merges nested themes', () {

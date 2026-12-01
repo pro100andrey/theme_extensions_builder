@@ -25,23 +25,6 @@ final class NoMerge extends MergeInfo {
   String toString() => 'NoMerge()';
 }
 
-/// Represents a static merge method with the signature:
-/// `static T merge(T a, T b)`
-final class StaticMerge extends MergeInfo {
-  /// Creates a [StaticMerge] instance.
-  const StaticMerge();
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) || other.runtimeType == runtimeType;
-
-  @override
-  int get hashCode => runtimeType.hashCode;
-
-  @override
-  String toString() => 'StaticMerge()';
-}
-
 /// Represents an instance merge method with the signature:
 /// `T merge(T other)` or `T merge(T? other)`
 final class InstanceMerge extends MergeInfo {
